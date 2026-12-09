@@ -1,0 +1,133 @@
+\documentclass[12pt, landscape]{article}
+
+% --- PAQUETES ESENCIALES ---
+\usepackage[a4paper, landscape, margin=0cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{qrcode}
+
+% Colores Oficiales
+\definecolor{azulPrimario}{HTML}{1A365D}
+\definecolor{dorado}{HTML}{A37E2C}
+\definecolor{grisFondo}{HTML}{FBFBFC}
+
+% Comando para generación de constancias
+% #1: Nombre | #2: Curso | #3: Fecha | #4: Duración | #5: Folio | #6: Calificación | #7: Razón Social | #8: Sucursal
+\newcommand{\generarConstancia}[8]{
+    \newpage
+    \begin{tikzpicture}[remember picture, overlay]
+        % 1. Fondo
+        \fill[grisFondo] (current page.south west) rectangle (current page.north east);
+        
+        % 2. Marcos
+        \draw[line width=4pt, color=azulPrimario] ([shift={(1cm, 1cm)}]current page.south west) rectangle ([shift={(-1cm, -1cm)}]current page.north east);
+        \draw[line width=1pt, color=dorado] ([shift={(1.2cm, 1.2cm)}]current page.south west) rectangle ([shift={(-1.2cm, -1.2cm)}]current page.north east);
+
+        % 3. Marca de Agua
+        \node[color=azulPrimario, opacity=0.07, rotate=12] at ([yshift=-9.5cm]current page.north) {
+            \fontsize{65}{65}\selectfont \textbf{PROTECCIÓN CIVIL 2026}
+        };
+
+        % 4. Títulos
+        \node[anchor=north, color=azulPrimario] at ([yshift=-5.5cm]current page.north) {\fontsize{40}{40}\selectfont \textbf{CONSTANCIA}};
+        \node[anchor=north] at ([yshift=-7.3cm]current page.north) {\fontsize{12}{12}\selectfont Se otorga la presente a:};
+
+        % 5. Nombre
+        \node[anchor=north, color=dorado] at ([yshift=-8.8cm]current page.north) {
+            \fontsize{24}{24}\selectfont \textbf{#1}
+        };
+        \draw[line width=0.8pt, color=dorado] ([xshift=-8cm, yshift=-10.1cm]current page.north) -- ([xshift=8cm, yshift=-10.1cm]current page.north);
+
+        % 6. Cuerpo de texto
+        \node[anchor=north, align=center, text width=20cm] at ([yshift=-10.8cm]current page.north) {
+            \fontsize{12}{12}\selectfont Por su participación y acreditación satisfactoria del curso:\\[0.3cm]
+            \fontsize{16}{16}\selectfont \textbf{“#2”}\\[0.3cm]
+            \fontsize{9}{9}\selectfont Realizado en: \textbf{#7 (#8)}\\[0.2cm]
+            \fontsize{9}{9}\selectfont En cumplimiento con los lineamientos técnicos de capacitación vigentes para el año 2026.
+        };
+
+        % 7. Datos técnicos
+        \node[anchor=north] at ([yshift=-14.2cm]current page.north) {
+            \fontsize{10}{10}\selectfont 
+            \begin{tabular}{ccc}
+                \textbf{DURACIÓN:} #4 & \hspace{1.5cm} \textbf{FECHA:} #3 & \hspace{1.5cm} \textbf{CALIFICACIÓN:} #6
+            \end{tabular}
+        };
+
+        % 8. Firma y Registro
+        \node[anchor=south] at ([yshift=3.2cm]current page.south) {
+            \begin{minipage}{15cm}
+                \centering
+                \rule{6cm}{0.5pt}\\[0.2cm]
+                \fontsize{9}{9}\selectfont \textbf{ING. ISAAC CRUZ MIRANDA}\\ 
+                \fontsize{7.5}{7.5}\selectfont No. Registro 20500000000000L/20500600000000L/0704580/2026\\
+                \fontsize{7}{7}\selectfont Consultor Externo en Protección Civil
+            \end{minipage}
+        };
+
+        % 9. Pie de página
+        \node[anchor=south, color=azulPrimario] at ([yshift=1.8cm]current page.south) {
+            \fontsize{7.5}{7.5}\selectfont Ahuacate s/n M2 L16 San Francisco, Dos Rios, Huixquilucan; Tel. 55 25073996
+        };
+
+        % 10. QR y Folio
+        \node[anchor=south west] at ([shift={(2.2cm, 2.2cm)}]current page.south west) {
+            \fontsize{8}{8}\selectfont \textbf{FOLIO:} #5
+        };
+        
+        \node[anchor=south east] at ([shift={(-2.2cm, 1.8cm)}]current page.south east) {
+            \begin{minipage}{2.5cm}
+                \centering
+                \qrcode[height=2cm]{https://ingenieroisaac.github.io/capacitacion2026/validador.html?folio=#5}\\[0.1cm]
+                \fontsize{5.5}{5.5}\selectfont ESCANEAR PARA VALIDAR
+            \end{minipage}
+        };
+    \end{tikzpicture}
+}
+
+\begin{document}
+\pagestyle{empty}
+\fontfamily{phv}\selectfont 
+
+% =========================================================================
+% --- CÓDIGO INDEPENDIENTE DE CORRECCIÓN Y ADICIÓN ---
+% =========================================================================
+
+% --- INCENDIOS (18 de Agosto de 2026 | 6 horas) ---
+\generarConstancia{LEONARDO VARILLAS CARRILLO}{Incendios}{18 de Agosto de 2026}{6 horas}{PC-2026-COR-001}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{ESTEFANIA DEBERNARDI RODRIGUEZ}{Incendios}{18 de Agosto de 2026}{6 horas}{PC-2026-COR-002}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{DIEGO OCTAVIO LOZANO ROCHA}{Incendios}{18 de Agosto de 2026}{6 horas}{PC-2026-COR-003}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+
+% --- EVACUACIÓN (20 de Agosto de 2026 | 5 horas) ---
+\generarConstancia{ONEGUI MÁRQUEZ MÉNDEZ}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-004}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{ERNESTO GARCIA JUAREZ}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-005}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{LILIANA TÉLLEZ TORRES}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-006}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{JOSÉ LINO GERARDO ESPINOSA MALDONADO}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-007}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{OLIVER STEVEN ENRÍQUEZ CARRILLO}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-008}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{ELDA DEL CARMEN REYES BLANCO}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-009}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{EDGAR URIEL VARGAS LOPEZ}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-010}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+
+% --- PRIMEROS AUXILIOS (17 de Agosto de 2026 | 5 horas) ---
+\generarConstancia{RAUL EDUARDO GONZALEZ GONZALEZ}{Primeros Auxilios}{17 de Agosto de 2026}{5 horas}{PC-2026-COR-011}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{HECTOR RUBEN TREJO CHAVEZ}{Primeros Auxilios}{17 de Agosto de 2026}{5 horas}{PC-2026-COR-012}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{FRANCISCA APARICIO ROSAS}{Primeros Auxilios}{17 de Agosto de 2026}{5 horas}{PC-2026-COR-013}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+
+% --- PRIMEROS AUXILIOS PSICOLÓGICOS (28 de Agosto de 2026 | 5 horas) ---
+\generarConstancia{HECTOR RUBEN TREJO CHAVEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-014}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{MARY JOSE VASQUEZ VICENTE}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-015}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{BRANDON MENDOZA VELAZQUEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-016}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{ALFREDO RAYMUNDO PRADO VERA}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-017}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{MARIA FERNANDA MICHEL RAMIREZ SANCHEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-018}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{BRENDA BARON CARPINTERO}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-019}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{MARA GARCIA CARRIZALES}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-020}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{RAUL EDUARDO GONZALEZ GONZALEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-021}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+
+% --- COMUNICACIÓN (21 de Septiembre de 2026 | 3 horas) ---
+\generarConstancia{GABRIELA TURNER HURTADO}{Comunicación}{21 de Septiembre de 2026}{3 horas}{PC-2026-COR-022}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{MAURICIO HERNÁNDEZ MEZA}{Comunicación}{21 de Septiembre de 2026}{3 horas}{PC-2026-COR-023}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+\generarConstancia{SANTA REYES TORRES}{Comunicación}{21 de Septiembre de 2026}{3 horas}{PC-2026-COR-024}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+
+\end{document}
