@@ -1,133 +1,191 @@
-\documentclass[12pt, landscape]{article}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador de Constancias | PC Consultoría e Ingeniería</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap');
+        body { font-family: 'Montserrat', sans-serif; background-color: #f8fafc; }
+        .gradient-header { background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%); }
+        .status-badge { border-radius: 99px; padding: 4px 12px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .animate-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-% --- PAQUETES ESENCIALES ---
-\usepackage[a4paper, landscape, margin=0cm]{geometry}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[spanish, es-tabla]{babel}
-\usepackage{tikz}
-\usepackage{xcolor}
-\usepackage{qrcode}
+    <header class="gradient-header text-white py-6 shadow-xl">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-2xl font-bold tracking-widest uppercase">PC Consultoría e Ingeniería</h1>
+            <p class="text-blue-200 text-xs mt-1 font-medium tracking-wider">SISTEMA OFICIAL DE VERIFICACIÓN DE CAPACITACIÓN</p>
+        </div>
+    </header>
 
-% Colores Oficiales
-\definecolor{azulPrimario}{HTML}{1A365D}
-\definecolor{dorado}{HTML}{A37E2C}
-\definecolor{grisFondo}{HTML}{FBFBFC}
+    <main class="flex-grow container mx-auto px-4 py-10 max-w-lg">
+        <!-- Pantalla de Carga -->
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-900 border-t-transparent"></div>
+            <p class="mt-4 text-gray-500 font-semibold italic">Verificando en base de datos...</p>
+        </div>
 
-% Comando para generación de constancias
-% #1: Nombre | #2: Curso | #3: Fecha | #4: Duración | #5: Folio | #6: Calificación | #7: Razón Social | #8: Sucursal
-\newcommand{\generarConstancia}[8]{
-    \newpage
-    \begin{tikzpicture}[remember picture, overlay]
-        % 1. Fondo
-        \fill[grisFondo] (current page.south west) rectangle (current page.north east);
-        
-        % 2. Marcos
-        \draw[line width=4pt, color=azulPrimario] ([shift={(1cm, 1cm)}]current page.south west) rectangle ([shift={(-1cm, -1cm)}]current page.north east);
-        \draw[line width=1pt, color=dorado] ([shift={(1.2cm, 1.2cm)}]current page.south west) rectangle ([shift={(-1.2cm, -1.2cm)}]current page.north east);
+        <!-- Resultado Éxito -->
+        <div id="result-card" class="hidden bg-white rounded-2xl shadow-2xl overflow-hidden animate-in border border-gray-100">
+            <div class="bg-emerald-600 p-6 text-center text-white">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-full mb-3">
+                    <i class="fas fa-check text-3xl"></i>
+                </div>
+                <h2 class="text-xl font-bold uppercase">Documento Auténtico</h2>
+                <p class="text-xs text-emerald-100">Validado exitosamente para el ciclo 2026</p>
+            </div>
 
-        % 3. Marca de Agua
-        \node[color=azulPrimario, opacity=0.07, rotate=12] at ([yshift=-9.5cm]current page.north) {
-            \fontsize{65}{65}\selectfont \textbf{PROTECCIÓN CIVIL 2026}
-        };
+            <div class="p-8 space-y-5">
+                <div>
+                    <label class="text-[10px] text-gray-400 font-black uppercase tracking-tighter">Participante</label>
+                    <p id="res-nombre" class="text-xl font-bold text-slate-800 leading-tight uppercase"></p>
+                </div>
 
-        % 4. Títulos
-        \node[anchor=north, color=azulPrimario] at ([yshift=-5.5cm]current page.north) {\fontsize{40}{40}\selectfont \textbf{CONSTANCIA}};
-        \node[anchor=north] at ([yshift=-7.3cm]current page.north) {\fontsize{12}{12}\selectfont Se otorga la presente a:};
+                <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50">
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-black uppercase">No. de Folio</label>
+                        <p id="res-folio" class="text-sm font-mono font-bold text-blue-700"></p>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-black uppercase">Resultado</label>
+                        <p class="text-sm font-bold text-slate-700">Aprobado (<span id="res-calif"></span>/10)</p>
+                    </div>
+                </div>
 
-        % 5. Nombre
-        \node[anchor=north, color=dorado] at ([yshift=-8.8cm]current page.north) {
-            \fontsize{24}{24}\selectfont \textbf{#1}
-        };
-        \draw[line width=0.8pt, color=dorado] ([xshift=-8cm, yshift=-10.1cm]current page.north) -- ([xshift=8cm, yshift=-10.1cm]current page.north);
+                <div class="grid grid-cols-2 gap-4 pt-2 border-t border-gray-50">
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-black uppercase">Razón Social</label>
+                        <p id="res-rs" class="text-xs font-bold text-slate-700 uppercase"></p>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-black uppercase">Sucursal</label>
+                        <p id="res-sucursal" class="text-xs font-bold text-slate-700 uppercase"></p>
+                    </div>
+                </div>
 
-        % 6. Cuerpo de texto
-        \node[anchor=north, align=center, text width=20cm] at ([yshift=-10.8cm]current page.north) {
-            \fontsize{12}{12}\selectfont Por su participación y acreditación satisfactoria del curso:\\[0.3cm]
-            \fontsize{16}{16}\selectfont \textbf{“#2”}\\[0.3cm]
-            \fontsize{9}{9}\selectfont Realizado en: \textbf{#7 (#8)}\\[0.2cm]
-            \fontsize{9}{9}\selectfont En cumplimiento con los lineamientos técnicos de capacitación vigentes para el año 2026.
-        };
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-100">
+                    <label class="text-[10px] text-gray-400 font-black uppercase">Capacitación Impartida</label>
+                    <p id="res-tema" class="text-sm font-bold text-slate-800 mb-2"></p>
+                    <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 font-bold italic">
+                        <span><i class="far fa-calendar-alt mr-1"></i> <span id="res-fecha"></span></span>
+                        <span><i class="far fa-clock mr-1"></i> <span id="res-duracion"></span></span>
+                    </div>
+                </div>
 
-        % 7. Datos técnicos
-        \node[anchor=north] at ([yshift=-14.2cm]current page.north) {
-            \fontsize{10}{10}\selectfont 
-            \begin{tabular}{ccc}
-                \textbf{DURACIÓN:} #4 & \hspace{1.5cm} \textbf{FECHA:} #3 & \hspace{1.5cm} \textbf{CALIFICACIÓN:} #6
-            \end{tabular}
-        };
+                <div class="text-center pt-4 border-t border-gray-100">
+                    <p class="text-[9px] text-gray-400 font-bold uppercase mb-2">Firmado digitalmente por:</p>
+                    <p class="text-xs font-black text-slate-700 uppercase">Ing. Isaac Cruz Miranda</p>
+                    <p class="text-[10px] text-slate-400 italic">Consultor Externo PC-STPS</p>
+                </div>
+            </div>
+        </div>
 
-        % 8. Firma y Registro
-        \node[anchor=south] at ([yshift=3.2cm]current page.south) {
-            \begin{minipage}{15cm}
-                \centering
-                \rule{6cm}{0.5pt}\\[0.2cm]
-                \fontsize{9}{9}\selectfont \textbf{ING. ISAAC CRUZ MIRANDA}\\ 
-                \fontsize{7.5}{7.5}\selectfont No. Registro 20500000000000L/20500600000000L/0704580/2026\\
-                \fontsize{7}{7}\selectfont Consultor Externo en Protección Civil
-            \end{minipage}
-        };
+        <!-- Resultado Error -->
+        <div id="error-card" class="hidden bg-white rounded-2xl shadow-xl p-10 text-center animate-in border-t-4 border-red-500">
+            <div class="text-red-500 mb-4">
+                <i class="fas fa-times-circle text-6xl"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-800 uppercase">Folio Inexistente</h2>
+            <p class="text-gray-500 mt-3 text-sm leading-relaxed">
+                El código ingresado no coincide con nuestros registros oficiales de 2026. Por favor, verifique que el enlace sea el correcto.
+            </p>
+            <div class="mt-6 pt-6 border-t border-gray-100">
+                <p class="text-[10px] text-gray-400 uppercase font-bold">Folio detectado:</p>
+                <p id="err-folio" class="text-xs font-mono font-bold text-red-600 mt-1"></p>
+            </div>
+        </div>
+    </main>
 
-        % 9. Pie de página
-        \node[anchor=south, color=azulPrimario] at ([yshift=1.8cm]current page.south) {
-            \fontsize{7.5}{7.5}\selectfont Ahuacate s/n M2 L16 San Francisco, Dos Rios, Huixquilucan; Tel. 55 25073996
-        };
+    <footer class="py-8 bg-slate-100 text-center border-t border-slate-200">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">
+            Consultoría e Ingeniería Integral SEHI &copy; 2026
+        </p>
+    </footer>
 
-        % 10. QR y Folio
-        \node[anchor=south west] at ([shift={(2.2cm, 2.2cm)}]current page.south west) {
-            \fontsize{8}{8}\selectfont \textbf{FOLIO:} #5
-        };
-        
-        \node[anchor=south east] at ([shift={(-2.2cm, 1.8cm)}]current page.south east) {
-            \begin{minipage}{2.5cm}
-                \centering
-                \qrcode[height=2cm]{https://ingenieroisaac.github.io/capacitacion2026/validador.html?folio=#5}\\[0.1cm]
-                \fontsize{5.5}{5.5}\selectfont ESCANEAR PARA VALIDAR
-            \end{minipage}
-        };
-    \end{tikzpicture}
-}
+    <script>
+        const registros = [
+            // PREVENCION DE INCENDIOS (18 de Agosto de 2026 | 6 horas)
+            { f: "PC-2026-COR-001", n: "LEONARDO VARILLAS CARRILLO", t: "PREVENCION DE INCENDIOS", d: "6 horas", fe: "18 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-002", n: "ESTEFANIA DEBERNARDI RODRIGUEZ", t: "PREVENCION DE INCENDIOS", d: "6 horas", fe: "18 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-003", n: "DIEGO OCTAVIO LOZANO ROCHA", t: "PREVENCION DE INCENDIOS", d: "6 horas", fe: "18 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
 
-\begin{document}
-\pagestyle{empty}
-\fontfamily{phv}\selectfont 
+            // EVACUACIÓN Y REPLIEGUE (20 de Agosto de 2026 | 5 horas)
+            { f: "PC-2026-COR-004", n: "ONEGUI MÁRQUEZ MÉNDEZ", t: "EVACUACIÓN Y REPLIEGUE", d: "5 horas", fe: "20 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-005", n: "ERNESTO GARCIA JUAREZ", t: "EVACUACIÓN Y REPLIEGUE", d: "5 horas", fe: "20 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-006", n: "LILIANA TÉLLEZ TORRES", t: "EVACUACIÓN Y REPLIEGUE", d: "5 horas", fe: "20 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-007", n: "JOSÉ LINO GERARDO ESPINOSA MALDONADO", t: "EVACUACIÓN Y REPLIEGUE", d: "5 horas", fe: "20 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-008", n: "OLIVER STEVEN ENRÍQUEZ CARRILLO", t: "EVACUACIÓN Y REPLIEGUE", d: "5 horas", fe: "20 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-009", n: "ELDA DEL CARMEN REYES BLANCO", t: "EVACUACIÓN Y REPLIEGUE", d: "5 horas", fe: "20 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-010", n: "EDGAR URIEL VARGAS LOPEZ", t: "EVACUACIÓN Y REPLIEGUE", d: "5 horas", fe: "20 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
 
-% =========================================================================
-% --- CÓDIGO INDEPENDIENTE DE CORRECCIÓN Y ADICIÓN ---
-% =========================================================================
+            // PRIMEROS AUXILIOS (17 de Agosto de 2026 | 5 horas)
+            { f: "PC-2026-COR-011", n: "RAUL EDUARDO GONZALEZ GONZALEZ", t: "PRIMEROS AUXILIOS", d: "5 horas", fe: "17 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-012", n: "HECTOR RUBEN TREJO CHAVEZ", t: "PRIMEROS AUXILIOS", d: "5 horas", fe: "17 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-013", n: "FRANCISCA APARICIO ROSAS", t: "PRIMEROS AUXILIOS", d: "5 horas", fe: "17 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
 
-% --- INCENDIOS (18 de Agosto de 2026 | 6 horas) ---
-\generarConstancia{LEONARDO VARILLAS CARRILLO}{Incendios}{18 de Agosto de 2026}{6 horas}{PC-2026-COR-001}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{ESTEFANIA DEBERNARDI RODRIGUEZ}{Incendios}{18 de Agosto de 2026}{6 horas}{PC-2026-COR-002}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{DIEGO OCTAVIO LOZANO ROCHA}{Incendios}{18 de Agosto de 2026}{6 horas}{PC-2026-COR-003}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+            // PRIMEROS AUXILIOS PSICOLÓGICOS (28 de Agosto de 2026 | 5 horas)
+            { f: "PC-2026-COR-014", n: "HECTOR RUBEN TREJO CHAVEZ", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-015", n: "MARY JOSE VASQUEZ VICENTE", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-016", n: "BRANDON MENDOZA VELAZQUEZ", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-017", n: "ALFREDO RAYMUNDO PRADO VERA", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-018", n: "MARIA FERNANDA MICHEL RAMIREZ SANCHEZ", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-019", n: "BRENDA BARON CARPINTERO", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-020", n: "MARA GARCIA CARRIZALES", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-021", n: "RAUL EDUARDO GONZALEZ GONZALEZ", t: "PRIMEROS AUXILIOS PSICOLÓGICOS", d: "5 horas", fe: "28 de Agosto de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
 
-% --- EVACUACIÓN (20 de Agosto de 2026 | 5 horas) ---
-\generarConstancia{ONEGUI MÁRQUEZ MÉNDEZ}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-004}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{ERNESTO GARCIA JUAREZ}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-005}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{LILIANA TÉLLEZ TORRES}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-006}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{JOSÉ LINO GERARDO ESPINOSA MALDONADO}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-007}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{OLIVER STEVEN ENRÍQUEZ CARRILLO}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-008}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{ELDA DEL CARMEN REYES BLANCO}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-009}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{EDGAR URIEL VARGAS LOPEZ}{Evacuación}{20 de Agosto de 2026}{5 horas}{PC-2026-COR-010}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+            // COMUNICACIÓN (21 de Septiembre de 2026 | 3 horas)
+            { f: "PC-2026-COR-022", n: "GABRIELA TURNER HURTADO", t: "COMUNICACIÓN", d: "3 horas", fe: "21 de Septiembre de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-023", n: "MAURICIO HERNÁNDEZ MEZA", t: "COMUNICACIÓN", d: "3 horas", fe: "21 de Septiembre de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" },
+            { f: "PC-2026-COR-024", n: "SANTA REYES TORRES", t: "COMUNICACIÓN", d: "3 horas", fe: "21 de Septiembre de 2026", c: "8.0", rs: "ZERMAT INTERNACIONAL S.A. DE C.V.", s: "ZERMAT" }
+        ];
 
-% --- PRIMEROS AUXILIOS (17 de Agosto de 2026 | 5 horas) ---
-\generarConstancia{RAUL EDUARDO GONZALEZ GONZALEZ}{Primeros Auxilios}{17 de Agosto de 2026}{5 horas}{PC-2026-COR-011}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{HECTOR RUBEN TREJO CHAVEZ}{Primeros Auxilios}{17 de Agosto de 2026}{5 horas}{PC-2026-COR-012}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{FRANCISCA APARICIO ROSAS}{Primeros Auxilios}{17 de Agosto de 2026}{5 horas}{PC-2026-COR-013}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+        function normalizar(texto) {
+            return texto.toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
+        }
 
-% --- PRIMEROS AUXILIOS PSICOLÓGICOS (28 de Agosto de 2026 | 5 horas) ---
-\generarConstancia{HECTOR RUBEN TREJO CHAVEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-014}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{MARY JOSE VASQUEZ VICENTE}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-015}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{BRANDON MENDOZA VELAZQUEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-016}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{ALFREDO RAYMUNDO PRADO VERA}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-017}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{MARIA FERNANDA MICHEL RAMIREZ SANCHEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-018}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{BRENDA BARON CARPINTERO}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-019}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{MARA GARCIA CARRIZALES}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-020}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{RAUL EDUARDO GONZALEZ GONZALEZ}{Primeros Auxilios Psicológicos}{28 de Agosto de 2026}{5 horas}{PC-2026-COR-021}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const folioBuscado = urlParams.get('folio') || "";
+            
+            const loader = document.getElementById('loading');
+            const card = document.getElementById('result-card');
+            const error = document.getElementById('error-card');
+            const errFolioLabel = document.getElementById('err-folio');
 
-% --- COMUNICACIÓN (21 de Septiembre de 2026 | 3 horas) ---
-\generarConstancia{GABRIELA TURNER HURTADO}{Comunicación}{21 de Septiembre de 2026}{3 horas}{PC-2026-COR-022}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{MAURICIO HERNÁNDEZ MEZA}{Comunicación}{21 de Septiembre de 2026}{3 horas}{PC-2026-COR-023}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
-\generarConstancia{SANTA REYES TORRES}{Comunicación}{21 de Septiembre de 2026}{3 horas}{PC-2026-COR-024}{8.0}{ZERMAT INTERNACIONAL S.A. DE C.V.}{ZERMAT}
+            setTimeout(() => {
+                loader.classList.add('hidden');
 
-\end{document}
+                if (!folioBuscado) {
+                    errFolioLabel.textContent = "Ninguno proporcionado";
+                    error.classList.remove('hidden');
+                    return;
+                }
+
+                const cleanInput = normalizar(folioBuscado);
+                const registro = registros.find(r => normalizar(r.f) === cleanInput);
+
+                if (registro) {
+                    document.getElementById('res-nombre').textContent = registro.n;
+                    document.getElementById('res-folio').textContent = registro.f;
+                    document.getElementById('res-tema').textContent = registro.t;
+                    document.getElementById('res-duracion').textContent = registro.d;
+                    document.getElementById('res-fecha').textContent = registro.fe;
+                    document.getElementById('res-calif').textContent = registro.c;
+                    document.getElementById('res-rs').textContent = registro.rs;
+                    document.getElementById('res-sucursal').textContent = registro.s;
+                    card.classList.remove('hidden');
+                } else {
+                    errFolioLabel.textContent = folioBuscado;
+                    error.classList.remove('hidden');
+                }
+            }, 800);
+        });
+    </script>
+</body>
+</html>
